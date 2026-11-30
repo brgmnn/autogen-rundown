@@ -1600,6 +1600,7 @@ public partial record LevelLayout
         var customDoor = new Custom.AutogenRundown.SecurityDoors.SecurityDoor()
         {
             Bulkhead = director.Bulkhead,
+            Dimension = lockedNode.Dimension,
             ZoneNumber = lockedNode.ZoneNumber,
             InteractionMessage = "START SECURITY SCAN SEQUENCE <color=red>[WARNING:CLASS ://ERROR! ALARM DETECTED]</color>"
         };
@@ -1757,6 +1758,7 @@ public partial record LevelLayout
         var customDoor = new Custom.AutogenRundown.SecurityDoors.SecurityDoor
         {
             Bulkhead = director.Bulkhead,
+            Dimension = lockedNode.Dimension,
             ZoneNumber = lockedNode.ZoneNumber,
             // <color=purple>[</color><color=#ff00ffff>APEX</color><color=purple>]</color>
             InteractionMessage = "START SECURITY SCAN SEQUENCE <color=red>[WARNING:<color=#ff00ffff>[APEX]</color> ://ERROR! ALARM DETECTED]</color>"

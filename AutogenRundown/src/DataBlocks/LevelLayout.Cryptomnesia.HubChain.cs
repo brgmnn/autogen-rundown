@@ -546,8 +546,17 @@ public partial record LevelLayout
             .AddSound(Sound.Alarms_Error_AmbientStop, 0.5);
 
         var cubeNode = level.Planner.GetLastZone(director.Bulkhead, cubeBranch, dim);
-        if (cubeNode.HasValue)
-            level.Settings.ErrorAlarmZones.Add(cubeNode.Value);
+        if (!cubeNode.HasValue)
+            return;
+
+        level.Settings.ErrorAlarmZones.Add(cubeNode.Value);
+        level.SecurityDoors.Doors.Add(new Custom.AutogenRundown.SecurityDoors.SecurityDoor
+        {
+            Bulkhead = director.Bulkhead,
+            Dimension = dim,
+            ZoneNumber = cubeNode.Value.ZoneNumber,
+            InteractionMessage = "START SECURITY SCAN SEQUENCE <color=red>[WARNING:CLASS ://ERROR! ALARM DETECTED]</color>"
+        });
     }
 
     /// <summary>

@@ -196,8 +196,8 @@ public static class Patch_LG_SecurityDoor
         var layer = __instance.m_door.LinksToLayerType;
         var localIndex = __instance.m_door.LinkedToZoneData.LocalIndex;
 
-        // TODO: add dimension check
-        var door = level.Doors.Find(door => door.Layer == (int)layer &&
+        var door = level.Doors.Find(door => (int)door.Dimension == (int)dim &&
+                                            door.Layer == (int)layer &&
                                             door.ZoneNumber == (int)localIndex);
 
         if (door?.InteractionMessage is null)

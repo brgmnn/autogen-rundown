@@ -1,4 +1,5 @@
-﻿using AutogenRundown.DataBlocks.Objectives;
+﻿using AutogenRundown.DataBlocks.Enums;
+using AutogenRundown.DataBlocks.Objectives;
 
 namespace AutogenRundown.DataBlocks.Custom.AutogenRundown.SecurityDoors;
 
@@ -15,6 +16,8 @@ public record SecurityDoor
     };
 
     public int ZoneNumber { get; set; } = 0;
+
+    public DimensionIndex Dimension { get; set; } = DimensionIndex.Reality;
 
     public string? InteractionMessage { get; set; }
 }
