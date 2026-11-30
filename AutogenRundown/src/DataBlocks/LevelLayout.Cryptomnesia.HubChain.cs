@@ -118,7 +118,7 @@ public partial record LevelLayout
         Generator,
         TerminalLock,
         Sensors,
-        ShortError,
+        ErrorAlarm,
         MiniBoss,
         PlainAlarm,
     }
@@ -417,7 +417,7 @@ public partial record LevelLayout
             (0.3, HubChainSecondary.None),
         };
 
-        // Short error alarm is only safe on non-ErrorAlarm themes. Also exclude it when
+        // Cube-door error alarm is only safe on non-ErrorAlarm themes. Also exclude it when
         // the cube zone is a scout-room climax (Giants/Chargers/Shadows/Nightmares) --
         // the error wave would trigger all scouts and defeat the stealth challenge.
         var isScoutClimax =
@@ -427,7 +427,7 @@ public partial record LevelLayout
                  or CryptomnesiaTheme.Nightmares;
 
         if (theme != CryptomnesiaTheme.ErrorAlarm && !isScoutClimax)
-            pool.Add((0.7, HubChainSecondary.ShortError));
+            pool.Add((0.7, HubChainSecondary.ErrorAlarm));
 
         return Generator.Select(pool);
     }
@@ -477,18 +477,8 @@ public partial record LevelLayout
                     layout.AddSecuritySensors(sensorNode.Value);
                 return null;
 
-            case HubChainSecondary.ShortError:
-                // Short error alarm on the cube door. The puzzle's own survival wave is
-                // disabled on scan completion (DisableSurvivalWaveOnComplete = true) so it
-                // self-terminates once the scan finishes -- no exit-event cleanup needed.
-                // TODO: fix this to not be so weird
-                cubeZone.Alarm = ChainedPuzzle.FindOrPersist(ChainedPuzzle.AlarmError_Baseline with
-                {
-                    PublicAlarmName = "Class ://ERROR! (short)",
-                    Puzzle = new List<PuzzleComponent> { PuzzleComponent.ScanSmall },
-                    Settings = WaveSettings.Error_Easy,
-                    DisableSurvivalWaveOnComplete = true
-                });
+            case HubChainSecondary.ErrorAlarm:
+                ApplyCubeErrorAlarm(theme, level, director, objective, dim, cubeBranch, cubeZone);
                 return null;
 
             case HubChainSecondary.MiniBoss:
@@ -512,6 +502,52 @@ public partial record LevelLayout
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Standard error alarm (team scan) on the cube door. The wave is spawned on door
+    /// scan start under an identifier unique to this dimension, so it keeps running after
+    /// the scan and is only stopped by the dimension's exit events -- ie when this
+    /// dimension's data cube is picked up. The per-dimension identifier keeps it isolated
+    /// from the ErrorAlarm theme's "error_alarms" stream and DEACTIVATE_ALARMS commands.
+    ///
+    /// Wave strength steps up only at E-tier and never reaches Error_VeryHard: this is
+    /// background pressure while the team works the cube zone, not the dimension's climax.
+    /// </summary>
+    private static void ApplyCubeErrorAlarm(
+        CryptomnesiaTheme theme,
+        Level level,
+        BuildDirector director,
+        WardenObjective objective,
+        DimensionIndex dim,
+        string cubeBranch,
+        Zone cubeZone)
+    {
+        var identifier = $"crypto_cube_error_{dim}";
+        var settings = level.Tier switch
+        {
+            "E" => WaveSettings.Error_Hard,
+            _ => WaveSettings.Error_Normal
+        };
+
+        cubeZone.Alarm = ChainedPuzzle.AlarmError_Template;
+
+        cubeZone.EventsOnDoorScanStart
+            .AddSound(Sound.Alarms_Error_AmbientLoop, 1.0)
+            .AddSpawnWave(new GenericWave
+            {
+                Settings = settings,
+                Population = ThemedPopulation(theme, level.Tier),
+                TriggerAlarm = true
+            }, 1.0, identifier);
+
+        objective.Cryptomnesia_ExitEvents[dim]
+            .AddTurnOffAlarms(0.0, identifier)
+            .AddSound(Sound.Alarms_Error_AmbientStop, 0.5);
+
+        var cubeNode = level.Planner.GetLastZone(director.Bulkhead, cubeBranch, dim);
+        if (cubeNode.HasValue)
+            level.Settings.ErrorAlarmZones.Add(cubeNode.Value);
     }
 
     /// <summary>
