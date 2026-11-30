@@ -481,6 +481,7 @@ public partial record LevelLayout
                 // Short error alarm on the cube door. The puzzle's own survival wave is
                 // disabled on scan completion (DisableSurvivalWaveOnComplete = true) so it
                 // self-terminates once the scan finishes -- no exit-event cleanup needed.
+                // TODO: fix this to not be so weird
                 cubeZone.Alarm = ChainedPuzzle.FindOrPersist(ChainedPuzzle.AlarmError_Baseline with
                 {
                     PublicAlarmName = "Class ://ERROR! (short)",

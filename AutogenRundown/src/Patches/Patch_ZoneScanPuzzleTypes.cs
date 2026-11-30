@@ -57,13 +57,22 @@ internal static class Patch_ZoneScanPuzzleTypes
         var prefab = UnityEngine.Object.Instantiate(basePrefab, holder);
         prefab.name = $"{basePrefab.name}_ZoneScan_{(uint)type.Component.PuzzleType}";
 
-        // Whole team required, so team size doesn't change the duration
+        // Scan speed: ZoneScan fills progress at m_scanSpeeds[players in the area - 1], which is
+        // left at the base scan's speeds. The component's Duration is only an estimate of that,
+        // except for the sustained drain speed below.
         var speed = (float)(1.0 / type.Component.Duration);
 
         var scanner = prefab.GetComponent<CP_PlayerScanner>();
         scanner.m_playerRequirement = PlayerRequirement.All;
         // ZoneScan replaces the radius check, keep the vanilla one from adding progress too
         scanner.m_scanRadius = 1f;
+
+        // Possible future change: make the Duration the real scan time, for every team size.
+        // This changes scan times: area scans ~8s -> 15s, sustained area ~100s -> 60s,
+        // sustained zone ~100s -> 120s, King of the Hill ~100s -> 300s.
+        // scanner.m_scanSpeeds = new Il2CppStructArray<float>(
+        //     Enumerable.Repeat(speed, scanner.m_scanSpeeds.Length).ToArray());
+
         scanner.m_reduceWhenNoPlayer = type.Sustained;
         scanner.m_reduceSpeed = type.Sustained ? speed / 2 : 0f;
 
