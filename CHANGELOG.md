@@ -3,6 +3,41 @@
 See more at https://github.com/brgmnn/autogen-rundown
 
 
+## [v1.2.0 – Zone Scans](https://github.com/brgmnn/autogen-rundown/releases/tag/v1.2.0) — November 30, 2026
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+### New
+* 🌟 Add Zone Scans
+  * Zone scans are area wide sustained scans, work the same way the base game zone scans operate where all players must remain within the zone during the scan
+* 🌟 Add Area Scans
+  * Area scans function like zone scans except they are for a specific area/room that the team must remain in.
+  * Alarms can have area scans of class 2+ where each area scan can be in a different area. Players must move from room to room to complete these scans.
+  * 🌟 Add class 2 and 3 area surge alarms. Players must move between rooms during a surge.
+* Geomorphs: Added new corridor geomorph `Assets/Bundles/RLC_Tech/Lab_I_02/geo_64x64_lab_I_RLC_02.prefab` from CheeseGeos
+* Geomorphs: Added many new Dogs tile pack geos
+  * Mining
+    * "Legacy RX-2 Storage Passage" - `T` junction and `I` corridor tile
+    * "Legacy RX-2 Infested Storage" - `T` junction and `I` corridor tile
+    * "Legacy RX-2 Storage Cryo" - `I` corridor tile
+  * Tech
+    * "RX-1 Elevator (Repaired Variant)" - `I` corridor tile
+    * "RX-1 Overpass (Destroyed Variant)" - `I` corridor tile
+    * "RX-1 Junction (Destroyed Variant)" - `X` hub tile
+    * "Lab Transit" - `X` hub tile
+    * "Data Transfer Unit (Nest Variant)" - Dead end tile
+    * "RX-1 Elevator (Bridge Variant)" - Elevator shaft tile
+
+### Changes
+* `KingOfTheHill` objective now uses new Zone Scan
+* Updated dependencies
+  * Apply CheeseGeo renaming of geomorphs
+  * Clean up `winOnDeath` patch that's now fixed in LocalProgression
+* Fix: Issue with some error alarms in Cryptomnesia levels 
+
+**Full Changelog**: https://github.com/brgmnn/autogen-rundown/compare/v1.1.7...v1.2.0
+
+
 ## [v1.1.7](https://github.com/brgmnn/autogen-rundown/releases/tag/v1.1.7) — October 26, 2026
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
@@ -1442,22 +1477,6 @@ _No user facing changes in this release_
 * Change resource packs to allow 1-use packs to spawn
 
 **Full Changelog**: https://github.com/brgmnn/autogen-rundown/compare/v0.56.0...v0.57.0
-
-
-## [v0.56.0](https://github.com/brgmnn/autogen-rundown/releases/tag/v0.56.0) — April 07, 2025
-
-<!-- Release notes generated using configuration in .github/release.yml at main -->
-
-### New
-
-* Add donan3967 data center reactor tile
-* Added support for peer mod [Arsenality](https://thunderstore.io/c/gtfo/p/W33B/Arsenality/)
-
-### Changes
-
-* Disable `geo_64x64_mining_reactor_open_HA_01.prefab` from reactor tile list
-
-**Full Changelog**: https://github.com/brgmnn/autogen-rundown/compare/v0.55.0...v0.56.0
 
 
 ---
