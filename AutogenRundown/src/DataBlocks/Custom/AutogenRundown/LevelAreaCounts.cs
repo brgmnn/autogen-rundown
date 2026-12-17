@@ -7,13 +7,7 @@ namespace AutogenRundown.DataBlocks.Custom.AutogenRundown;
 
 public record LevelAreaCounts
 {
-    private static string Folder => Path.Combine(
-        Paths.BepInExRootPath,
-        "GameData",
-        $"{CellBuildData.GetRevision()}",
-        "Custom",
-        "AutogenRundown",
-        "AreaCounts");
+    private static string Folder => Path.Combine(Plugin.CustomPath, "AutogenRundown", "AreaCounts");
 
     #region Properties
     public string Name { get; set; } = "";
@@ -61,15 +55,7 @@ public record LevelAreaCounts
 
         var serializer = new JsonSerializer { Formatting = Formatting.Indented };
 
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(
-            Paths.BepInExRootPath,
-            "GameData",
-            $"{revision}",
-            "Custom",
-            "AutogenRundown",
-            "AreaCounts");
+        var dir = Folder;
         var path = Path.Combine(dir, $"{MainLevelLayout}_{Name.Replace(" ", "_")}.json");
 
         Directory.CreateDirectory(dir);

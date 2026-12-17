@@ -76,6 +76,8 @@
     <ItemGroup>
       <AssetItems Include="$(SolutionDir)\Assets\*.*" />
       <GameDataItems Include="$(SolutionDir)\GameData\*.json" />
+      <!-- Mod managers install the package's GameData/ folder to BepInEx/GameData/the_tavern-AutogenRundown -->
+      <PackageGameDataItems Include="$(SolutionDir)\Package\GameData\**\*" />
       <InnerAssetItems Include="$(SolutionDir)\Assets\Assets\**\*" />
     </ItemGroup>
 
@@ -83,10 +85,13 @@
     <Copy SourceFiles="@(InnerAssetItems)"
           DestinationFiles="@(InnerAssetItems->'$(OutputPath)\Assets\%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy SourceFiles="@(GameDataItems)" DestinationFolder="$(OutputPath)" />
+    <Copy SourceFiles="@(PackageGameDataItems)"
+          DestinationFiles="@(PackageGameDataItems->'$(OutputPath)\GameData\%(RecursiveDir)%(Filename)%(Extension)')" />
 
-    <!-- Define DebugCopyItems AFTER all files are in OutputPath -->
+    <!-- Define DebugCopyItems AFTER all files are in OutputPath. The GameData folder is
+         installed to BepInEx/GameData by mod managers, not into the plugin folder. -->
     <ItemGroup>
-      <DebugCopyItems Include="$(OutputPath)\**\*" />
+      <DebugCopyItems Include="$(OutputPath)\**\*" Exclude="$(OutputPath)\GameData\**\*" />
     </ItemGroup>
 
     <!-- R2ModMan debug modding profile - preserve directory structure -->

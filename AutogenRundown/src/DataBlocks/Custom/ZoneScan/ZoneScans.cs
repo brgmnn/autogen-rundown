@@ -142,15 +142,7 @@ public record ZoneScanSettings
 
     public void Save()
     {
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(
-            Paths.BepInExRootPath,
-            "GameData",
-            $"{revision}",
-            "Custom",
-            "ZoneScanConfig");
+        var dir = Path.Combine(Plugin.CustomPath, "ZoneScanConfig");
 
         Directory.CreateDirectory(dir);
 

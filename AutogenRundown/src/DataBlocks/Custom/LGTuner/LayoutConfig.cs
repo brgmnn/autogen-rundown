@@ -25,12 +25,7 @@ public record LayoutConfig
 
     public void Save()
     {
-        var dir = Path.Combine(
-            Paths.BepInExRootPath,
-            "GameData",
-            $"{CellBuildData.GetRevision()}",
-            "Custom",
-            "LGTuner");
+        var dir = Path.Combine(Plugin.CustomPath, "LGTuner");
         var path = Path.Combine(dir, $"{LevelLayoutID}_{Name.Replace(" ", "_")}.json");
 
         Directory.CreateDirectory(dir);

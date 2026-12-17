@@ -8,10 +8,7 @@ public class ItemSpawns
 {
     public static void Save()
     {
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(Paths.BepInExRootPath, "GameData", $"{revision}", "Custom", "ItemSpawnFix");
+        var dir = Path.Combine(Plugin.CustomPath, "ItemSpawnFix");
 
         var serializer = new JsonSerializer { Formatting = Formatting.Indented };
 

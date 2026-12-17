@@ -34,7 +34,7 @@ Create the folder:
 BepInEx/GameData-Custom/
 ```
 
-This folder mirrors the structure of `BepInEx/GameData/{revision}/`. Place your override files using the same relative paths. For example:
+This folder mirrors the structure of the generated `BepInEx/GameData/the_tavern-AutogenRundown/` folder. Place your override files using the same relative paths. For example:
 
 ```
 BepInEx/

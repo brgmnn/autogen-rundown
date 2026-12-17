@@ -7,13 +7,7 @@ namespace AutogenRundown.DataBlocks.Custom.AutogenRundown;
 
 public record LevelCustomTerminals
 {
-    private static string Folder => Path.Combine(
-        Paths.BepInExRootPath,
-        "GameData",
-        $"{CellBuildData.GetRevision()}",
-        "Custom",
-        "AutogenRundown",
-        "CustomTerminals");
+    private static string Folder => Path.Combine(Plugin.CustomPath, "AutogenRundown", "CustomTerminals");
 
     #region Properties
     public string Name { get; set; } = "";
@@ -143,15 +137,7 @@ public record LevelCustomTerminals
 
         var serializer = new JsonSerializer { Formatting = Formatting.Indented };
 
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(
-            Paths.BepInExRootPath,
-            "GameData",
-            $"{revision}",
-            "Custom",
-            "AutogenRundown",
-            "CustomTerminals");
+        var dir = Folder;
         var path = Path.Combine(dir, $"{MainLevelLayout}_{Name.Replace(" ", "_")}.json");
 
         Directory.CreateDirectory(dir);

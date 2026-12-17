@@ -121,7 +121,7 @@ DataBlocks are JSON configuration files that define game content:
 - Rundown: Overall rundown structure
 - FogSettings, LightSettings, EnemyPopulation, etc.
 
-Generated datablocks are output to `build/{GameRevision}/GameData_*_bin.json`
+Generated datablocks are output to `BepInEx/GameData/the_tavern-AutogenRundown/GameData_*_bin.json` (`Plugin.GameDataPath`). Mod managers install the package's `GameData/` folder (from `Package/GameData/`) there and delete it on uninstall; see `GameDataFolder.cs`.
 
 ### Seed-Based Generation
 
@@ -160,7 +160,7 @@ Config file location: `BepInEx/config/000-the_tavern-AutogenRundown.cfg`
 
 - Game must be run through Steam
 - Logs are in `BepInEx/LogOutput.log`
-- Generated datablocks in `BepInEx/GameData/{GameRevision}/`
+- Generated datablocks in `BepInEx/GameData/the_tavern-AutogenRundown/`
 - Watermarks in-game identify mod version and seed info
 
 ### Common Tasks

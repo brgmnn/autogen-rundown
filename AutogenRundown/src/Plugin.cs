@@ -43,7 +43,16 @@ public class Plugin : BasePlugin
 
     public static string GameRevision => CellBuildData.GetRevision().ToString();
 
-    public static string GameDataPath => Path.Combine(Paths.BepInExRootPath, "GameData", GameRevision);
+    /// <summary>
+    /// Folder all generated GameData is written to. Mod managers install the package's GameData/
+    /// folder here and delete it on uninstall, see <see cref="GameDataFolder"/>.
+    /// </summary>
+    public static string GameDataPath => Path.Combine(Paths.BepInExRootPath, "GameData", Name);
+
+    /// <summary>
+    /// The Custom/ folder MTFO and other plugins read their custom configs from
+    /// </summary>
+    public static string CustomPath => Path.Combine(GameDataPath, "Custom");
 
     public static ManualLogSource Logger { get; private set; } = new("AutogenRundown");
 
@@ -53,7 +62,18 @@ public class Plugin : BasePlugin
 
         PluginConfig.Setup(Config);
 
-        if (PluginConfig.RegenerateOnStartup)
+        RemoveLegacyGameData();
+
+        // Generated GameData is no longer stored per revision, so it's only reusable when it was
+        // generated for the current revision
+        var metadata = PluginConfig.RegenerateOnStartup ? null : DataBlocks.RundownMetadata.Load();
+        var regenerate = metadata is null || metadata.GameRevision != GameRevision;
+
+        if (!PluginConfig.RegenerateOnStartup && regenerate)
+            Logger.LogInfo(
+                $"Regenerating rundowns: no generated GameData found for game revision {GameRevision}");
+
+        if (regenerate)
         {
             Peers.Init();
             RundownFactory.Build(
@@ -65,24 +85,20 @@ public class Plugin : BasePlugin
         }
         else
         {
-            var metadata = DataBlocks.RundownMetadata.Load();
-            if (metadata != null)
+            foreach (var entry in metadata!.Rundowns)
             {
-                foreach (var entry in metadata.Rundowns)
+                DataBlocks.Bins.Rundowns.AddBlock(new DataBlocks.Rundown
                 {
-                    DataBlocks.Bins.Rundowns.AddBlock(new DataBlocks.Rundown
-                    {
-                        PersistentId = entry.PersistentId,
-                        Title = entry.Title
-                    });
-                }
-                Generator.WeekNumber = metadata.WeekNumber;
-                Generator.InputDailySeed = metadata.InputDailySeed;
-                Generator.InputWeeklySeed = metadata.InputWeeklySeed;
-                Generator.InputMonthlySeed = metadata.InputMonthlySeed;
-                Generator.SeasonalSeason = metadata.SeasonalSeason;
-                Generator.SeasonalYear = metadata.SeasonalYear;
+                    PersistentId = entry.PersistentId,
+                    Title = entry.Title
+                });
             }
+            Generator.WeekNumber = metadata.WeekNumber;
+            Generator.InputDailySeed = metadata.InputDailySeed;
+            Generator.InputWeeklySeed = metadata.InputWeeklySeed;
+            Generator.InputMonthlySeed = metadata.InputMonthlySeed;
+            Generator.SeasonalSeason = metadata.SeasonalSeason;
+            Generator.SeasonalYear = metadata.SeasonalYear;
         }
 
         PlayFabManager.add_OnTitleDataUpdated((Action)RundownNames.OnTitleDataUpdated);
@@ -114,5 +130,25 @@ public class Plugin : BasePlugin
 
         // Native detour for methods that crash HarmonyX's DMD codegen
         Patch_LG_NodeTools.Setup();
+    }
+
+    /// <summary>
+    /// Earlier versions wrote GameData to BepInEx/GameData/{revision}/. MTFO picks that folder
+    /// over ours as it sorts first, and it would outlive the mod being uninstalled, so remove it.
+    ///
+    /// MTFO has already chosen its GameData folder by the time we load, so if a legacy folder was
+    /// removed MTFO falls back to vanilla data for this launch.
+    /// </summary>
+    private static void RemoveLegacyGameData()
+    {
+        foreach (var (path, error) in GameDataFolder.RemoveLegacyFolders(
+                     Path.Combine(Paths.BepInExRootPath, "GameData")))
+        {
+            if (error is null)
+                Logger.LogWarning(
+                    $"Removed legacy GameData folder: {path}. Restart the game if the rundowns are missing.");
+            else
+                Logger.LogError($"Failed to remove legacy GameData folder {path}: {error.Message}");
+        }
     }
 }

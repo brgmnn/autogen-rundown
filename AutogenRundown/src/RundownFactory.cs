@@ -51,48 +51,23 @@ public static class RundownFactory
     }
 
     /// <summary>
-    /// Ensures we get a clean GameData folder on every launch
+    /// Ensures we get a clean GameData folder on every launch, keeping the files shipped with
+    /// the package
     /// </summary>
-    /// <exception cref="DirectoryNotFoundException"></exception>
     private static void CleanFolders()
     {
-        var gameData = Path.Combine(Paths.BepInExRootPath, "GameData");
+        var gameData = Plugin.GameDataPath;
 
         try
         {
-            if (!Directory.Exists(gameData))
-                throw new DirectoryNotFoundException($"Game data folder not found: {gameData}");
+            Plugin.Logger.LogInfo($"Cleaning GameData: {gameData}");
 
-            var directories = Directory.GetDirectories(gameData);
-
-            foreach (var dirPath in directories)
-            {
-                var folderName = Path.GetFileName(dirPath);
-
-                if (!int.TryParse(folderName, out var folderNumber))
-                    continue;
-
-                Plugin.Logger.LogInfo($"Cleaning GameData: {folderNumber}");
-                Directory.Delete(dirPath, recursive: true);
-            }
-
-            Plugin.Logger.LogInfo("Deletion complete.");
+            GameDataFolder.Clean(gameData);
+            GameDataFolder.EnsureMarkers(gameData);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Plugin.Logger.LogInfo($"Access denied: {ex.Message}");
-        }
-        catch (DirectoryNotFoundException ex)
-        {
-            Plugin.Logger.LogInfo($"Directory not found: {ex.Message}");
-        }
-        catch (IOException ex)
-        {
-            Plugin.Logger.LogInfo($"IO error: {ex.Message}");
-        }
-        catch (Exception ex)
-        {
-            Plugin.Logger.LogInfo($"Error: {ex.Message}");
+            Plugin.Logger.LogError($"Failed to clean GameData: {ex.Message}");
         }
     }
 
@@ -1487,6 +1462,7 @@ public static class RundownFactory
         // Save rundown display metadata for RegenerateOnStartup=false restarts
         new RundownMetadata
         {
+            GameRevision = Plugin.GameRevision,
             WeekNumber = Generator.WeekNumber,
             InputDailySeed = Generator.InputDailySeed,
             InputWeeklySeed = Generator.InputWeeklySeed,

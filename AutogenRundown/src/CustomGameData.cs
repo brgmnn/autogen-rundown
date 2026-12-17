@@ -7,7 +7,7 @@ namespace AutogenRundown;
 /// <summary>
 /// Applies user custom GameData overrides from BepInEx/GameData-Custom/.
 ///
-/// Files in GameData-Custom/ mirror the GameData/{revision}/ directory structure.
+/// Files in GameData-Custom/ mirror the GameData/the_tavern-AutogenRundown/ directory structure.
 /// JSON files are deep-merged into the generated output so users only need to specify
 /// the properties they want to change.
 ///
@@ -21,12 +21,11 @@ public static class CustomGameData
     private static string CustomDir =>
         Path.Combine(Paths.BepInExRootPath, "GameData-Custom");
 
-    private static string GameDataDir =>
-        Path.Combine(Paths.BepInExRootPath, "GameData", $"{CellBuildData.GetRevision()}");
+    private static string GameDataDir => Plugin.GameDataPath;
 
     /// <summary>
     /// Entry point — scans GameData-Custom/ and merges or copies each file into
-    /// the generated GameData/{revision}/ directory.
+    /// the generated GameData/the_tavern-AutogenRundown/ directory.
     /// </summary>
     public static void Apply()
     {
@@ -46,6 +45,11 @@ public static class CustomGameData
         foreach (var customPath in files)
         {
             var relativePath = Path.GetRelativePath(CustomDir, customPath);
+
+            // Shipped files may be hard links into the mod manager's cache, never overwrite them
+            if (GameDataFolder.IsShipped(relativePath))
+                continue;
+
             var targetPath = Path.Combine(GameDataDir, relativePath);
 
             // Ensure target directory exists

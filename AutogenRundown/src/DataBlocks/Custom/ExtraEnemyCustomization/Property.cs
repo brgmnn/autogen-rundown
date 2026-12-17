@@ -32,10 +32,7 @@ public class Property
     {
         var serializer = new JsonSerializer { Formatting = Formatting.Indented };
 
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(Paths.BepInExRootPath, "GameData", $"{revision}", "Custom", "ExtraEnemyCustomization");
+        var dir = Path.Combine(Plugin.CustomPath, "ExtraEnemyCustomization");
         var path = Path.Combine(dir, "Property.json");
 
         // Ensure the directory exists

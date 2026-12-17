@@ -7,13 +7,7 @@ namespace AutogenRundown.DataBlocks.Custom.AutogenRundown;
 
 public record LevelLogArchives
 {
-    private static string Folder => Path.Combine(
-        Paths.BepInExRootPath,
-        "GameData",
-        $"{CellBuildData.GetRevision()}",
-        "Custom",
-        "AutogenRundown",
-        "LogArchives");
+    private static string Folder => Path.Combine(Plugin.CustomPath, "AutogenRundown", "LogArchives");
 
     #region Properties
     public string Name { get; set; } = "";
@@ -65,16 +59,7 @@ public record LevelLogArchives
     {
         var serializer = new JsonSerializer { Formatting = Formatting.Indented };
 
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(
-            Paths.BepInExRootPath,
-            "GameData",
-            $"{revision}",
-            "Custom",
-            "AutogenRundown",
-            "LogArchives");
+        var dir = Folder;
         var path = Path.Combine(dir, $"{MainLevelLayout}_{Name.Replace(" ", "_")}.json");
 
         // Ensure the directory exists

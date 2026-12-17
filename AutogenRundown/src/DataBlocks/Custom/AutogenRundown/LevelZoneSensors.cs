@@ -7,13 +7,7 @@ namespace AutogenRundown.DataBlocks.Custom.AutogenRundown;
 
 public record LevelZoneSensors
 {
-    private static string Folder => Path.Combine(
-        Paths.BepInExRootPath,
-        "GameData",
-        $"{CellBuildData.GetRevision()}",
-        "Custom",
-        "AutogenRundown",
-        "ZoneSensors");
+    private static string Folder => Path.Combine(Plugin.CustomPath, "AutogenRundown", "ZoneSensors");
 
     #region Properties
     public string Name { get; set; } = "";
@@ -67,15 +61,7 @@ public record LevelZoneSensors
 
         var serializer = new JsonSerializer { Formatting = Formatting.Indented };
 
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(
-            Paths.BepInExRootPath,
-            "GameData",
-            $"{revision}",
-            "Custom",
-            "AutogenRundown",
-            "ZoneSensors");
+        var dir = Folder;
         var path = Path.Combine(dir, $"{MainLevelLayout}_{Name.Replace(" ", "_")}.json");
 
         // Ensure the directory exists

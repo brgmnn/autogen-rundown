@@ -34,13 +34,10 @@ public static class EnemyCustomization
     /// </summary>
     public static void Setup()
     {
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
-
         try
         {
             Directory.Delete(
-                Path.Combine(Paths.BepInExRootPath, "GameData", $"{revision}", "Custom", "ExtraEnemyCustomization"),
+                Path.Combine(Plugin.CustomPath, "ExtraEnemyCustomization"),
                 recursive: true);
         }
         catch (DirectoryNotFoundException)

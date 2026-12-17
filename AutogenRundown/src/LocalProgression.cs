@@ -45,10 +45,7 @@ public class LocalProgression
         JsonSerializer serializer = new JsonSerializer();
         serializer.Formatting = Formatting.Indented;
 
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(Paths.BepInExRootPath, "GameData", $"{revision}", "Custom", "LocalProgressionConfig");
+        var dir = Path.Combine(Plugin.CustomPath, "LocalProgressionConfig");
         var path = Path.Combine(dir, "ProgressionConfig.json");
 
         // Ensure the directory exists

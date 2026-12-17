@@ -223,10 +223,7 @@ public class BlocksBin<T> where T : DataBlock<T>
             ContractResolver = ContractResolver
         };
 
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
-
-        var dir = Path.Combine(Paths.BepInExRootPath, "GameData", $"{revision}");
+        var dir = Plugin.GameDataPath;
         var path = Path.Combine(dir, $"GameData_{name}DataBlock_bin.json");
 
         // Ensure the directory exists

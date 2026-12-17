@@ -11,10 +11,7 @@ public partial class SupportedMod
 
     protected string? PluginFolder => Peers.ModPath(ModName);
 
-    protected string GameDataFolder => Path.Combine(
-        Paths.BepInExRootPath,
-        "GameData",
-        $"{CellBuildData.GetRevision()}");
+    protected string GameDataFolder => Plugin.GameDataPath;
 
     /// <summary>
     /// Wholesale copies any found GameData DataBlock files from the mod folder into the game

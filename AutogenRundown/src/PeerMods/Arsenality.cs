@@ -20,8 +20,7 @@ public class Arsenality : SupportedMod
 
         var pluginData = Path.Combine(mod.PluginFolder, "arsenality");
 
-        var revision = CellBuildData.GetRevision();
-        var gameData = Path.Combine(Paths.BepInExRootPath, "GameData", $"{revision}");
+        var gameData = Plugin.GameDataPath;
 
         // Ensure the mccad00 dir exists
         Directory.CreateDirectory(Path.Combine(gameData, "Custom", "mccad00"));

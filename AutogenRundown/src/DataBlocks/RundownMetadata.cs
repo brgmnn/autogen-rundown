@@ -10,6 +10,12 @@ public record RundownMetadataEntry
 
 public record RundownMetadata
 {
+    /// <summary>
+    /// Game revision the GameData was generated for. GameData is no longer stored per revision,
+    /// so a mismatch means the files must be regenerated.
+    /// </summary>
+    public string GameRevision { get; set; } = "";
+
     public List<RundownMetadataEntry> Rundowns { get; set; } = new();
     public int WeekNumber { get; set; } = -1;
 
@@ -20,7 +26,7 @@ public record RundownMetadata
     public int SeasonalYear { get; set; } = 1;
 
     private static string MetadataPath =>
-        Path.Combine(Plugin.GameDataPath, "autogen_metadata.json");
+        Path.Combine(Plugin.GameDataPath, GameDataFolder.MetadataFile);
 
     public void Save()
     {

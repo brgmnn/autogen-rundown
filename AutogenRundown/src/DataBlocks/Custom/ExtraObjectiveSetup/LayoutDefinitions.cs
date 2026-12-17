@@ -25,13 +25,10 @@ public class LayoutDefinitions
     /// </summary>
     public static void Setup()
     {
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
-
         try
         {
             Directory.Delete(
-                Path.Combine(Paths.BepInExRootPath, "GameData", $"{revision}", "Custom", "ExtraObjectiveSetup"),
+                Path.Combine(Plugin.CustomPath, "ExtraObjectiveSetup"),
                 recursive: true);
         }
         catch (DirectoryNotFoundException)
@@ -44,8 +41,6 @@ public class LayoutDefinitions
     {
         var serializer = new JsonSerializer { Formatting = Formatting.Indented };
 
-        // Replace with Plugin.GameRevision to avoid interop dependency
-        var revision = CellBuildData.GetRevision();
         var folder = Type switch
         {
             ExtraObjectiveSetupType.ActivateSmallHSU => "ActivateSmallHSU",
@@ -62,13 +57,7 @@ public class LayoutDefinitions
             ExtraObjectiveSetupType.TerminalUplink => "TerminalUplink"
         };
 
-        var dir = Path.Combine(
-            Paths.BepInExRootPath,
-            "GameData",
-            $"{revision}",
-            "Custom",
-            "ExtraObjectiveSetup",
-            folder);
+        var dir = Path.Combine(Plugin.CustomPath, "ExtraObjectiveSetup", folder);
         var path = Path.Combine(dir, $"{MainLevelLayout}_{Name}.json");
 
         // Ensure the directory exists
