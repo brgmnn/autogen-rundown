@@ -141,14 +141,17 @@ public class Plugin : BasePlugin
     /// </summary>
     private static void RemoveLegacyGameData()
     {
-        foreach (var (path, error) in GameDataFolder.RemoveLegacyFolders(
+        foreach (var (path, deleted, error) in GameDataFolder.RemoveLegacyFolders(
                      Path.Combine(Paths.BepInExRootPath, "GameData")))
         {
-            if (error is null)
-                Logger.LogWarning(
-                    $"Removed legacy GameData folder: {path}. Restart the game if the rundowns are missing.");
-            else
+            if (error is not null)
                 Logger.LogError($"Failed to remove legacy GameData folder {path}: {error.Message}");
+            else if (deleted)
+                Logger.LogInfo($"Removed legacy GameData folder: {path}");
+            else
+                Logger.LogWarning(
+                    $"Emptied legacy GameData folder: {path}, it will be removed on the next launch. " +
+                    "Restart the game if the rundowns are missing.");
         }
     }
 }

@@ -91,12 +91,20 @@ public static class GameDataFolder
     /// Deletes the <c>BepInEx/GameData/{revision}/</c> folders written by earlier versions of
     /// AutogenRundown. Only numeric folders containing <see cref="MetadataFile"/> are removed so
     /// other rundown mods are left alone. MTFO prefers these folders over ours as they sort first.
+    ///
+    /// A folder still holding <c>GameData_*.json</c> files may be the one MTFO picked for this
+    /// launch, and plugins loading after us write their configs into its <c>Custom/</c> folder.
+    /// Such folders are emptied except for <see cref="MetadataFile"/>, so MTFO skips them next
+    /// launch and they are deleted then.
     /// </summary>
     /// <param name="gameDataRoot">The <c>BepInEx/GameData</c> directory</param>
-    /// <returns>Each legacy folder found, with the error if it could not be deleted</returns>
-    public static List<(string Path, Exception? Error)> RemoveLegacyFolders(string gameDataRoot)
+    /// <returns>
+    /// Each legacy folder found, whether it was deleted (false when only emptied), and the error
+    /// if it could not be removed
+    /// </returns>
+    public static List<(string Path, bool Deleted, Exception? Error)> RemoveLegacyFolders(string gameDataRoot)
     {
-        var results = new List<(string, Exception?)>();
+        var results = new List<(string, bool, Exception?)>();
 
         if (!Directory.Exists(gameDataRoot))
             return results;
@@ -109,14 +117,29 @@ public static class GameDataFolder
             if (!File.Exists(Path.Combine(dir, MetadataFile)))
                 continue;
 
+            var inUseByMtfo = Directory
+                .EnumerateFiles(dir, "GameData_*.json", SearchOption.AllDirectories)
+                .Any();
+
             try
             {
-                Directory.Delete(dir, recursive: true);
-                results.Add((dir, null));
+                if (inUseByMtfo)
+                {
+                    foreach (var file in Directory.GetFiles(dir))
+                        if (!string.Equals(Path.GetFileName(file), MetadataFile, StringComparison.OrdinalIgnoreCase))
+                            File.Delete(file);
+
+                    foreach (var subdir in Directory.GetDirectories(dir))
+                        Directory.Delete(subdir, recursive: true);
+                }
+                else
+                    Directory.Delete(dir, recursive: true);
+
+                results.Add((dir, !inUseByMtfo, null));
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                results.Add((dir, error));
+                results.Add((dir, false, error));
             }
         }
 

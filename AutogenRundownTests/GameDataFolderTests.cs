@@ -37,7 +37,7 @@ public class GameDataFolder_Tests
     public void Test_RemoveLegacyFolders_OnlyRemovesNumericFoldersWithMetadata()
     {
         CreateFile("34873", GameDataFolder.MetadataFile);
-        CreateFile("34873", "GameData_RundownDataBlock_bin.json");
+        CreateFile("34873", "Custom", "LocalProgressionConfig", "Config.json");
         CreateFile("35000", GameDataFolder.MetadataFile);
 
         // Another rundown mod's revision folder
@@ -59,6 +59,36 @@ public class GameDataFolder_Tests
         Assert.IsTrue(File.Exists(Path.Combine(root, "34000", "GameData_RundownDataBlock_bin.json")));
         Assert.IsTrue(File.Exists(Path.Combine(root, "the_tavern-AutogenRundown", GameDataFolder.MetadataFile)));
         Assert.IsTrue(File.Exists(Path.Combine(root, "Favorites", "Gear.json")));
+    }
+
+    /// <summary>
+    /// MTFO may have picked a legacy folder for this launch, and plugins loading after us recreate
+    /// its Custom/ folder. It must stay marked so the next launch can delete it.
+    /// </summary>
+    [TestMethod]
+    public void Test_RemoveLegacyFolders_EmptiesFolderMtfoMayUseThenDeletesNextLaunch()
+    {
+        var legacy = Path.Combine(root, "34873");
+
+        CreateFile("34873", GameDataFolder.MetadataFile);
+        CreateFile("34873", "GameData_RundownDataBlock_bin.json");
+        CreateFile("34873", "Custom", "ExtraObjectiveSetup", "ReactorStartup", "100_Level.json");
+
+        var first = GameDataFolder.RemoveLegacyFolders(root);
+
+        Assert.AreEqual((legacy, false), (first.Single().Path, first.Single().Deleted));
+        CollectionAssert.AreEquivalent(
+            new[] { Path.Combine(legacy, GameDataFolder.MetadataFile) },
+            Directory.GetFiles(legacy, "*", SearchOption.AllDirectories));
+        Assert.AreEqual(0, Directory.GetDirectories(legacy).Length);
+
+        // Another plugin writes its config through MTFO's custom path later in the same launch
+        CreateFile("34873", "Custom", "LocalProgressionConfig", "Config.json");
+
+        var second = GameDataFolder.RemoveLegacyFolders(root);
+
+        Assert.AreEqual((legacy, true), (second.Single().Path, second.Single().Deleted));
+        Assert.IsFalse(Directory.Exists(legacy));
     }
 
     [TestMethod]
