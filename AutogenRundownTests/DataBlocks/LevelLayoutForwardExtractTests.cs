@@ -126,6 +126,12 @@ public class LevelLayout_ForwardExtract_Tests
         Assert.AreEqual(1, level.Planner.CountOpenSlots(level.Planner.GetOpenZones(Bulkhead.Main, null)));
         Assert.IsTrue(level.Planner.GetZones(Bulkhead.Main, "forward_extract").Count == 0);
 
+        // The elevator zone keeping the slot is made a hub, as CentralHub_x2 does, so the
+        // Extreme layer has room to grow out of it in game
+        var elevatorZone = level.Planner.GetZone(elevator)!;
+        StringAssert.Contains(elevatorZone.CustomGeomorph, "/");
+        Assert.AreEqual(2, level.Planner.GetZoneNode(0).MaxConnections);
+
         // Building the Extreme layout's first zone now succeeds and attaches to the elevator
         var extreme = BuildLayout(level, Bulkhead.Extreme);
         var getBuildStart = typeof(LevelLayout).GetMethod("StartingArea_GetBuildStart", Instance)!;

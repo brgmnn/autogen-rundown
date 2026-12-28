@@ -51,6 +51,15 @@ public partial record LevelLayout
         {
             Plugin.Logger.LogWarning(
                 $"Skipping forward extract: {startFrom} has the last open slot a pending bulkhead entrance needs");
+
+            // The slot left is on the elevator zone, so the bulkhead entrance goes there. The
+            // elevator zone's own small tiles have little room for a whole layer to grow out
+            // of (daily 2026_12_25 B2's Extreme boxed in there on every rebuild), so give it a
+            // hub as CentralHub_x2 does for its two entrances. Keep it at 2 connections: Main
+            // and the bulkhead.
+            if (startFrom.Bulkhead.HasFlag(Bulkhead.StartingArea) && startFrom.ZoneNumber == 0)
+                level.GenHubGeomorph(startFrom, maxConnections: startFrom.MaxConnections);
+
             return;
         }
 
