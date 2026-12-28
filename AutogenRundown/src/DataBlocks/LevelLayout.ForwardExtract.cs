@@ -42,21 +42,14 @@ public partial record LevelLayout
         else
             startFrom = planner.GetLastNode(Bulkhead.Main, null, dimension: Dimension);
 
-        // The forward extract is optional; don't take a slot a pending bulkhead entrance
-        // still needs. SingleChain and Default_NoMainBulkhead only attach the Extreme /
-        // Overload entrance when that layout is built, after Main. Taking the last open Main
-        // slot here leaves them nowhere to attach and level generation throws.
+        // Don't take a slot a pending bulkhead entrance needs
         if (planner.GetOpenZones(Bulkhead.Main, null, Dimension).Contains(startFrom) &&
             !level.CanConsumeOpenSlots(Bulkhead.Main, Dimension))
         {
             Plugin.Logger.LogWarning(
-                $"Skipping forward extract: {startFrom} has the last open slot a pending bulkhead entrance needs");
+                $"Skipping forward extract, slot reserved for bulkhead: {startFrom}");
 
-            // The slot left is on the elevator zone, so the bulkhead entrance goes there. The
-            // elevator zone's own small tiles have little room for a whole layer to grow out
-            // of (daily 2026_12_25 B2's Extreme boxed in there on every rebuild), so give it a
-            // hub as CentralHub_x2 does for its two entrances. Keep it at 2 connections: Main
-            // and the bulkhead.
+            // Elevator zone needs a hub to fit the bulkhead entrance
             if (startFrom.Bulkhead.HasFlag(Bulkhead.StartingArea) && startFrom.ZoneNumber == 0)
                 level.GenHubGeomorph(startFrom, maxConnections: startFrom.MaxConnections);
 

@@ -15,10 +15,7 @@ public class LevelLayout_ForwardExtract_Tests
 {
     private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
-    /// <summary>
-    /// WardenObjective has fields of game types, so loading it needs the interop assemblies,
-    /// which the test project doesn't copy. Resolve them from the repository.
-    /// </summary>
+    // WardenObjective needs the interop assemblies to load
     [ClassInitialize]
     public static void ResolveInterop(TestContext _)
     {
@@ -35,8 +32,7 @@ public class LevelLayout_ForwardExtract_Tests
 
     private static Level BuildLevel(string tier, Bulkhead bulkheads, BukheadStrategy strategy)
     {
-        // Level's constructor touches game interop assemblies that don't exist under
-        // `dotnet test`, so only set what the layout code below reads.
+        // Level's constructor needs the game, so set only what the layout reads
         var level = (Level)RuntimeHelpers.GetUninitializedObject(typeof(Level));
 
         level.Tier = tier;
@@ -90,13 +86,6 @@ public class LevelLayout_ForwardExtract_Tests
         level.Planner.AddZone(node, new Zone(level, layout));
     }
 
-    /// <summary>
-    /// Daily 2026_12_25, B2 "Fallen Dominion": Main | Extreme with Default_NoMainBulkhead and
-    /// a GatherSmallItems main. The Main layout leaves exactly one open slot (on the elevator
-    /// zone) for the deferred Extreme entrance. The forward extract fell back to that zone,
-    /// took the slot, and building Extreme then threw "No valid entrance zone to attach
-    /// bulkhead Extreme to".
-    /// </summary>
     [TestMethod]
     public void Test_ForwardExtract_DoesNotStarvePendingExtremeEntrance()
     {
@@ -114,25 +103,20 @@ public class LevelLayout_ForwardExtract_Tests
         Add(level, main, zone1, elevator);
         Add(level, main, hub, zone1);
 
-        // Gather item dead ends fill the hub
         for (var i = 3; i <= 5; i++)
             Add(level, main, new ZoneNode(Bulkhead.Main, i, "primary", 0), hub);
 
         Assert.AreEqual(1, level.Planner.CountOpenSlots(level.Planner.GetOpenZones(Bulkhead.Main, null)));
 
-        // Every forward extract roll must leave the slot alone
         main.BuildLayout_ForwardExtract(main.Objective(), chance: 1.0);
 
         Assert.AreEqual(1, level.Planner.CountOpenSlots(level.Planner.GetOpenZones(Bulkhead.Main, null)));
         Assert.IsTrue(level.Planner.GetZones(Bulkhead.Main, "forward_extract").Count == 0);
 
-        // The elevator zone keeping the slot is made a hub, as CentralHub_x2 does, so the
-        // Extreme layer has room to grow out of it in game
         var elevatorZone = level.Planner.GetZone(elevator)!;
         StringAssert.Contains(elevatorZone.CustomGeomorph, "/");
         Assert.AreEqual(2, level.Planner.GetZoneNode(0).MaxConnections);
 
-        // Building the Extreme layout's first zone now succeeds and attaches to the elevator
         var extreme = BuildLayout(level, Bulkhead.Extreme);
         var getBuildStart = typeof(LevelLayout).GetMethod("StartingArea_GetBuildStart", Instance)!;
 
@@ -144,10 +128,6 @@ public class LevelLayout_ForwardExtract_Tests
         Assert.AreEqual(elevator, level.Planner.GetParent((ZoneNode)entrance));
     }
 
-    /// <summary>
-    /// With a spare slot beyond the one the Extreme entrance needs, the forward extract is
-    /// still built.
-    /// </summary>
     [TestMethod]
     public void Test_ForwardExtract_BuiltWhenSlotsAreSpare()
     {
