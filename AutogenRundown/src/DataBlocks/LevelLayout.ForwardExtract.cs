@@ -42,6 +42,18 @@ public partial record LevelLayout
         else
             startFrom = planner.GetLastNode(Bulkhead.Main, null, dimension: Dimension);
 
+        // The forward extract is optional; don't take a slot a pending bulkhead entrance
+        // still needs. SingleChain and Default_NoMainBulkhead only attach the Extreme /
+        // Overload entrance when that layout is built, after Main. Taking the last open Main
+        // slot here leaves them nowhere to attach and level generation throws.
+        if (planner.GetOpenZones(Bulkhead.Main, null, Dimension).Contains(startFrom) &&
+            !level.CanConsumeOpenSlots(Bulkhead.Main, Dimension))
+        {
+            Plugin.Logger.LogWarning(
+                $"Skipping forward extract: {startFrom} has the last open slot a pending bulkhead entrance needs");
+            return;
+        }
+
         var first = new ZoneNode();
         var exit = new ZoneNode();
         var firstZone = new Zone(level, Bulkhead.Main);
