@@ -987,6 +987,16 @@ public static class RundownFactory
                     new() { 1, 3 }
                 }
             },
+            {
+                "2027_01", new List<List<int>>
+                {
+                    new() { 1, 1, 1 },      // done
+                    new() { 3, 2, 1 },      // done
+                    new() { 2, 3, 1, 1 },   // done
+                    new() { 1, 1, 1 },      // done
+                    new() { 2, 1, 1 }       // done
+                }
+            },
         };
 
         #region Cross-level specific setup
