@@ -3,6 +3,22 @@
 See more at https://github.com/brgmnn/autogen-rundown
 
 
+## [v1.2.1](https://github.com/brgmnn/autogen-rundown/releases/tag/v1.2.1) — December 29, 2026
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+### Changes
+
+* Change: Improve uninstall flow of Autogen
+  * Datablocks are now written to `GameData/the_tavern-AutogenRundown` instead of `GameData/:revision` which gets picked up by mod managers and disabled when the mod is removed
+* Fix: Forward extracts could sometimes take bulkhead slots causing levels to fail to generate
+  * Fixes daily 12/25/2026 crash 
+* Roll January monthly seeds
+* Bumped dependency mods
+
+**Full Changelog**: https://github.com/brgmnn/autogen-rundown/compare/v1.2.0...v1.2.1
+
+
 ## [v1.2.0 – Zone Scans](https://github.com/brgmnn/autogen-rundown/releases/tag/v1.2.0) — November 30, 2026
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
@@ -1458,25 +1474,6 @@ _No user facing changes in this release_
 * Rerolled and checked monthly seeds
 
 **Full Changelog**: https://github.com/brgmnn/autogen-rundown/compare/v0.57.0...v0.58.0
-
-
-## [v0.57.0](https://github.com/brgmnn/autogen-rundown/releases/tag/v0.57.0) — April 08, 2025
-
-<!-- Release notes generated using configuration in .github/release.yml at main -->
-
-### Changes
-
-* Balance: D-tier default per zone ammo increased from 4 to 5 ammo packs
-* Balance: E-tier default per zone ammo increased from 4 to 6 ammo packs
-* Add resources in `ReactorStartup` fetch code zones: +5 ammo packs, +4 health packs, +3 tool packs
-* Fixed `ReactorStartup` resources not being distributed to the entrance corridor
-* Reworked resource spawning in reactor area
-* Fixed first time startup bug with Arsenality
-* Fixed `ReactorStartup` fog waves to return level fog to it's normal state at end of the wave instead of clearing it
-* `ReactorStartup` fog waves are now infectious if the level fog is infectious
-* Change resource packs to allow 1-use packs to spawn
-
-**Full Changelog**: https://github.com/brgmnn/autogen-rundown/compare/v0.56.0...v0.57.0
 
 
 ---
